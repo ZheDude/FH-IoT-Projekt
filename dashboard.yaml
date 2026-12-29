@@ -1,0 +1,141 @@
+title: Smart Home
+views:
+  - title: Zuhause
+    path: zuhause
+    icon: mdi:home-outline
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Raumklima
+            icon: mdi:home-thermometer-outline
+          - type: tile
+            entity: sensor.shelly_h_t
+            name: Temperatur
+            icon: mdi:thermometer
+            color: orange
+            grid_options:
+              columns: 6
+              rows: 1
+          - type: tile
+            entity: sensor.shelly_h_t_luftfeuchtigkeit
+            name: Luftfeuchtigkeit
+            icon: mdi:water-percent
+            color: blue
+            grid_options:
+              columns: 6
+              rows: 1
+          - type: gauge
+            entity: sensor.shelly_h_t_batteriestand
+            name: Shelly-Batterie
+            min: 0
+            max: 100
+            severity:
+              red: 0
+              yellow: 20
+              green: 50
+            unit: '%'
+            grid_options:
+              columns: 12
+          - type: markdown
+            content: >
+              {% set s = expand('sensor.shelly_h_t') | first | default(none) %}
+
+              {% if s %}
+
+              **Letzte Statusmeldung:** {{
+              as_local(s.last_reported).strftime('%d.%m.%Y um %H:%M') }}
+
+              {% else %}
+
+              **Letzte Statusmeldung:** Entitäts-ID prüfen.
+
+              {% endif %}
+          - type: history-graph
+            title: Raumklima · letzte 24 Stunden
+            hours_to_show: 24
+            entities:
+              - entity: sensor.shelly_h_t
+                name: Temperatur
+              - entity: sensor.shelly_h_t_luftfeuchtigkeit
+                name: Luftfeuchtigkeit
+      - type: grid
+        cards:
+          - type: heading
+            heading: Steckdose und Stromverbrauch
+            icon: mdi:power-socket-de
+          - type: tile
+            entity: switch.wohnzimmer_a8m_steckdose
+            name: NOUS A8M
+            icon: mdi:power-socket-de
+            color: green
+            tap_action:
+              action: toggle
+            hold_action:
+              action: more-info
+            grid_options:
+              columns: 12
+              rows: 1
+          - type: tile
+            entity: sensor.wohnzimmer_a8m_steckdose_leistung
+            name: Aktuelle Leistung
+            icon: mdi:flash
+            color: amber
+            grid_options:
+              columns: 12
+              rows: 1
+          - type: tile
+            entity: sensor.wohnzimmer_a8m_steckdose_energie
+            name: Energiezähler
+            icon: mdi:lightning-bolt-outline
+            color: amber
+            grid_options:
+              columns: 12
+              rows: 1
+          - type: history-graph
+            title: Leistung · letzte 24 Stunden
+            hours_to_show: 24
+            entities:
+              - entity: sensor.wohnzimmer_a8m_steckdose_leistung
+                name: Leistung
+          - type: history-graph
+            title: Schaltverlauf · letzte 24 Stunden
+            hours_to_show: 24
+            entities:
+              - entity: switch.wohnzimmer_a8m_steckdose
+                name: NOUS A8M
+      - type: grid
+        cards:
+          - type: heading
+            heading: Wetter und Zuhause
+            icon: mdi:weather-partly-cloudy
+          - type: markdown
+            content: >
+              ## {{ now().strftime('%H:%M') }}
+
+              {{ now().strftime('%d.%m.%Y') }}
+
+
+              {% set rise = state_attr('sun.sun', 'next_rising') %}
+
+              {% set setting = state_attr('sun.sun', 'next_setting') %}
+
+              **Nächster Sonnenaufgang:** {{ as_timestamp(rise) |
+              timestamp_custom('%d.%m. %H:%M', true) if rise else '–' }}  
+
+              **Nächster Sonnenuntergang:** {{ as_timestamp(setting) |
+              timestamp_custom('%d.%m. %H:%M', true) if setting else '–' }}
+          - type: weather-forecast
+            entity: weather.home
+            name: Wetter heute und Ausblick
+            show_current: true
+            show_forecast: true
+            forecast_type: daily
+          - type: map
+            title: Standort Zuhause
+            entities:
+              - entity: zone.home
+            default_zoom: 13
+            aspect_ratio: '16:10'
